@@ -14,6 +14,7 @@ import {
   isValidPriceUsd,
   PRICE_STALE_SECONDS,
   SUPPLY_STALE_SECONDS,
+  type BitcoinApiPayload,
 } from '@/lib/bitcoin';
 
 const POLL_INTERVAL_MS = 60_000;
@@ -178,12 +179,46 @@ export function applyMarketFailure(prev: MarketState, nowSeconds: number): Marke
   };
 }
 
+export function stateFromInitialData(initialData: BitcoinApiPayload | null | undefined): MarketState {
+  if (!initialData) return INITIAL_MARKET_STATE;
+
+  const hasValidPrice =
+    isValidPriceUsd(initialData.priceUsd)
+    && isValidPriceUpdatedAt(initialData.priceUpdatedAt, initialData.fetchedAt);
+  const blockHeight = isValidBlockHeight(initialData.blockHeight) ? initialData.blockHeight : null;
+  const circulatingSupply = isValidCirculatingSupply(initialData.circulatingSupply)
+    ? initialData.circulatingSupply
+    : blockHeight !== null
+      ? issuedSupplyAtHeight(blockHeight)
+      : null;
+  const hasSupplyReading = circulatingSupply !== null;
+
+  if (!hasValidPrice && !hasSupplyReading) return INITIAL_MARKET_STATE;
+
+  return {
+    blockHeight,
+    circulatingSupply,
+    priceUsd: hasValidPrice ? initialData.priceUsd : null,
+    priceUpdatedAt: hasValidPrice ? initialData.priceUpdatedAt : null,
+    fetchedAt: hasSupplyReading ? initialData.fetchedAt : null,
+    clockOffset: 0,
+    now: initialData.fetchedAt,
+    hasAttemptedUpdate: true,
+    consecutivePriceFailures: 0,
+    consecutiveSupplyFailures: 0,
+  };
+}
+
 function isPageVisible(): boolean {
   return typeof document === 'undefined' || document.visibilityState === 'visible';
 }
 
-export default function SupplyHeroModule() {
-  const [market, setMarket] = useState<MarketState>(INITIAL_MARKET_STATE);
+export default function SupplyHeroModule({
+  initialData = null,
+}: {
+  initialData?: BitcoinApiPayload | null;
+} = {}) {
+  const [market, setMarket] = useState<MarketState>(stateFromInitialData(initialData));
 
   useEffect(() => {
     let disposed = false;
@@ -329,6 +364,7 @@ export default function SupplyHeroModule() {
         <small className="market-asof">
           As of{' '}
           <time
+            suppressHydrationWarning
             dateTime={new Date(market.priceUpdatedAt * 1000).toISOString()}
             title={new Date(market.priceUpdatedAt * 1000).toLocaleString()}
           >

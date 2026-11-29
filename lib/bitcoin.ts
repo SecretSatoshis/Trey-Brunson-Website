@@ -67,10 +67,10 @@ export function formatMarketCap(usdValue: number | null): string {
   if (usdValue === null || !Number.isFinite(usdValue) || usdValue <= 0) return '—';
 
   if (usdValue < 1_000_000_000_000) {
-    return `$${(usdValue / 1_000_000_000).toFixed(2)} Billion`;
+    return `$${(usdValue / 1_000_000_000).toFixed(2)}B`;
   }
 
-  return `$${(usdValue / 1_000_000_000_000).toFixed(2)} Trillion`;
+  return `$${(usdValue / 1_000_000_000_000).toFixed(2)}T`;
 }
 
 export function formatAsOfTimestamp(

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { getInitialBitcoinSnapshot } from '@/lib/bitcoin-snapshot';
 import SupplyHeroModule from './SupplyHeroModule';
 
 const ventures = [
@@ -16,7 +17,7 @@ const ventures = [
     title: 'Agent 21',
     label: 'Bitcoin-native AI agent',
     description:
-      'Helps you understand Bitcoin and analyze the market with Secret Satoshis research and current market and on-chain data.',
+      'An AI analyst that queries live Bitcoin blocks, real-time Polymarket odds, and Secret Satoshis research—with cited sources on every answer.',
     href: 'https://agent21.secretsatoshis.com/',
     cta: 'Meet Agent 21',
   },
@@ -46,14 +47,15 @@ const featuredArticles = [
   },
   {
     category: 'Investment Strategy',
-    title: 'Should I buy bitcoin?',
+    title: 'Should I Buy Bitcoin?',
     summary: 'A data-driven study testing a long-term Bitcoin savings plan across real price history.',
     href: 'https://newsletter.secretsatoshis.com/p/should-i-buy-bitcoin',
   },
 ];
 
-export default function Home() {
+export default async function Home() {
   const currentYear = new Date().getFullYear();
+  const initialBitcoinData = await getInitialBitcoinSnapshot();
 
   return (
     <>
@@ -74,17 +76,17 @@ export default function Home() {
         <section className="hero" id="top">
           <div className="hero-grid" aria-hidden="true" />
           <div className="hero-inner">
-            <h1 className="hero-title reveal-item">
+            <h1 className="hero-title">
               Focused on <em>Bitcoin</em> and its growing role in finance since 2016.
             </h1>
-            <div className="hero-bottom reveal-item">
-              <p>Trey Brunson has a decade of experience in Bitcoin across crypto exchanges, institutional Bitcoin products, and venture fund operations.</p>
+            <div className="hero-bottom">
+              <p>I’m Trey Brunson, founder of Secret Satoshis. After a decade across crypto exchanges, institutional Bitcoin products, and venture fund operations, I publish open Bitcoin market research and build Agent 21.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
-                <a className="button button-secondary" href="#about">About Trey</a>
+                <a className="button button-secondary" href="#about">About me</a>
               </div>
             </div>
-            <SupplyHeroModule />
+            <SupplyHeroModule initialData={initialBitcoinData} />
             <div className="hero-foot">
               <span>Experience across</span>
               <div className="company-list" aria-label="Selected companies">
@@ -98,7 +100,7 @@ export default function Home() {
           <div className="section-label light-label"><span>01</span>Selected work</div>
           <div className="work-intro">
             <h2>Platforms &amp; projects</h2>
-            <p>Trey has built a Bitcoin research publication, an AI analyst, and open-source tools for following the market.</p>
+            <p>I build Secret Satoshis—a Bitcoin research publication, the AI analyst Agent 21, and the open-source tools behind them.</p>
           </div>
           <div className="venture-list">
             {ventures.map((venture) => (
@@ -132,23 +134,27 @@ export default function Home() {
           <div className="section-label"><span>02</span>About</div>
           <div className="about-grid">
             <figure className="portrait-wrap">
-              <Image className="portrait" src="/trey-headshot.webp" alt="Portrait of Trey Brunson" width={1213} height={1818} sizes="(max-width: 760px) 100vw, (max-width: 1000px) 76vw, 42vw" />
+              <Image className="portrait" src="/trey-headshot.webp" alt="Portrait of Trey Brunson" width={1213} height={1818} loading="eager" sizes="(max-width: 760px) 100vw, (max-width: 1000px) 76vw, 42vw" />
               <figcaption><span>New York</span><span>Focused on Bitcoin since 2016</span></figcaption>
             </figure>
             <div className="about-copy">
-              <p className="eyebrow">About Trey</p>
+              <p className="eyebrow">About me</p>
               <h2>A decade working in Bitcoin.</h2>
-              <p className="about-lead">Trey got into Bitcoin in 2016 while studying at the University of Delaware. Over the next decade, he worked in management consulting, crypto exchange operations, and institutional Bitcoin products, with roles at Blockchain.com, Grant Thornton, Binance.US, and 21Shares. He now leads crypto operations for Tribe Capital’s venture capital funds.</p>
-              <p>Trey founded <a className="inline-link" href="https://secretsatoshis.com/" target="_blank" rel="noopener noreferrer">Secret Satoshis</a> to help friends and family make sense of Bitcoin. He publishes a price outlook each January and tracks it publicly in his Monday recaps. He shares the data and tools behind the research so readers can explore it and draw their own conclusions.</p>
-              <a className="text-link" href="https://www.linkedin.com/in/trey-brunson" target="_blank" rel="noopener noreferrer">View LinkedIn <span aria-hidden="true">↗</span></a>
+              <p className="about-lead">I got into Bitcoin in 2016 while studying at the University of Delaware. Over the next decade, I’ve worked across management consulting, crypto exchange operations, and institutional Bitcoin products at Blockchain.com, Grant Thornton, Binance.US, and 21Shares—and today I lead crypto operations for Tribe Capital’s venture capital funds.</p>
+              <p>I founded <a className="inline-link" href="https://secretsatoshis.com/" target="_blank" rel="noopener noreferrer">Secret Satoshis</a> to help friends, family, and long-term investors make sense of Bitcoin without the noise. Each January I publish a price outlook and track it publicly in my Monday recaps, sharing the underlying data, open-source code, and AI tools so readers can draw their own conclusions.</p>
+              <div className="about-links">
+                <a className="text-link" href="https://www.linkedin.com/in/trey-brunson" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+                <a className="text-link" href="https://x.com/SecretSatoshis" target="_blank" rel="noopener noreferrer">X (@SecretSatoshis) <span aria-hidden="true">↗</span></a>
+                <a className="text-link" href="https://github.com/SecretSatoshis" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+              </div>
             </div>
           </div>
         </section>
 
         <section className="closing">
           <p className="eyebrow">Follow the research</p>
-          <h2>The future of Bitcoin is already here.<br /><em>It&apos;s just not evenly distributed.</em></h2>
-          <p className="closing-support">Read the yearly Bitcoin price outlook and Monday market recaps in the Secret Satoshis Newsletter, or connect with Trey on LinkedIn.</p>
+          <h2>Clear Bitcoin research,{' '}<br /><em>built in the open.</em></h2>
+          <p className="closing-support">Read my yearly Bitcoin price outlook and Monday market recaps in the Secret Satoshis Newsletter, or connect with me on LinkedIn.</p>
           <div className="closing-links">
             <a className="button button-primary" href="https://newsletter.secretsatoshis.com/" target="_blank" rel="noopener noreferrer">Subscribe to Secret Satoshis <span aria-hidden="true">↗</span></a>
             <a className="button button-secondary" href="https://www.linkedin.com/in/trey-brunson" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
@@ -158,8 +164,13 @@ export default function Home() {
 
       <footer className="site-footer">
         <a className="supply-mark" href="#top" aria-label="Back to top"><strong>∞</strong><span>/ 21 Million</span></a>
-        <p>Trey Brunson</p>
-        <span className="copyright">© {currentYear}</span>
+        <nav className="footer-links" aria-label="Footer links">
+          <a href="https://secretsatoshis.com/" target="_blank" rel="noopener noreferrer">Secret Satoshis</a>
+          <a href="https://www.linkedin.com/in/trey-brunson" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://x.com/SecretSatoshis" target="_blank" rel="noopener noreferrer">X</a>
+          <a href="https://github.com/SecretSatoshis" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <span className="copyright">Trey Brunson · © {currentYear}</span>
       </footer>
     </>
   );

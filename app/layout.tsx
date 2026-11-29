@@ -93,6 +93,7 @@ const structuredData = {
       },
       sameAs: [
         'https://www.linkedin.com/in/trey-brunson',
+        'https://x.com/SecretSatoshis',
         'https://github.com/SecretSatoshis',
         'https://secretsatoshis.com/',
         'https://newsletter.secretsatoshis.com/',

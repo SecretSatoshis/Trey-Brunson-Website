@@ -49,8 +49,8 @@ test('issuedSupplyAtHeight matches exact protocol subsidy at halving boundaries'
 
 test('formatters floor fractional BTC, format sub-$1T market cap in Billions, and show dates when >24h stale', () => {
   assert.equal(bitcoinLib.formatWholeBtc(19_987_654.875), '19,987,654');
-  assert.equal(bitcoinLib.formatMarketCap(850_000_000_000), '$850.00 Billion');
-  assert.equal(bitcoinLib.formatMarketCap(1_950_000_000_000), '$1.95 Trillion');
+  assert.equal(bitcoinLib.formatMarketCap(850_000_000_000), '$850.00B');
+  assert.equal(bitcoinLib.formatMarketCap(1_950_000_000_000), '$1.95T');
   assert.equal(bitcoinLib.formatMarketCap(null), '—');
 
   const refNow = 1_790_000_000;
@@ -420,4 +420,31 @@ test('applyMarketPayload handles slow visitor clock and single transient failure
   assert.equal(viewAfterTwo.isMarketLive, false);
   assert.equal(viewAfterTwo.priceStatus, 'Last known');
   assert.equal(viewAfterTwo.supplyStatus, 'Last known');
+});
+
+test('stateFromInitialData hydrates live SSR snapshot without Loading flash', () => {
+  const mod = load('app/SupplyHeroModule.tsx', {
+    require: () => ({ useEffect() {}, useState: (v) => [v, () => {}], jsx() {}, jsxs() {} }),
+  });
+
+  const now = 1_795_000_000;
+  const hydrated = mod.stateFromInitialData({
+    blockHeight: 977_944,
+    circulatingSupply: 20_118_351,
+    supplySource: 'utxo',
+    priceUsd: 59_069,
+    priceUpdatedAt: now - 45,
+    fetchedAt: now,
+  });
+
+  const view = mod.computeMarketView(hydrated);
+  assert.equal(view.isPriceLive, true);
+  assert.equal(view.isSupplyLive, true);
+  assert.equal(view.isMarketLive, true);
+  assert.equal(view.priceStatus, 'Live price');
+  assert.equal(view.supplyStatus, 'Live network');
+  assert.equal(view.marketStatus, 'Live market');
+
+  // Null or invalid initialData falls back safely to INITIAL_MARKET_STATE.
+  assert.deepEqual(mod.stateFromInitialData(null), mod.INITIAL_MARKET_STATE);
 });
