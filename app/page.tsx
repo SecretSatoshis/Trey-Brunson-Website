@@ -80,7 +80,6 @@ export default async function Home() {
               Focused on <em>Bitcoin</em> and its growing role in finance since 2016.
             </h1>
             <div className="hero-bottom">
-              <p>I’m Trey Brunson, founder of Secret Satoshis. After a decade across crypto exchanges, institutional Bitcoin products, and venture fund operations, I publish open Bitcoin market research and build Agent 21.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
                 <a className="button button-secondary" href="#about">About me</a>
@@ -153,7 +152,7 @@ export default async function Home() {
 
         <section className="closing">
           <p className="eyebrow">Follow the research</p>
-          <h2>Clear Bitcoin research,{' '}<br /><em>built in the open.</em></h2>
+          <h2>The future of Bitcoin is already here.{' '}<br /><em>It&apos;s just not evenly distributed.</em></h2>
           <p className="closing-support">Read my yearly Bitcoin price outlook and Monday market recaps in the Secret Satoshis Newsletter, or connect with me on LinkedIn.</p>
           <div className="closing-links">
             <a className="button button-primary" href="https://newsletter.secretsatoshis.com/" target="_blank" rel="noopener noreferrer">Subscribe to Secret Satoshis <span aria-hidden="true">↗</span></a>
